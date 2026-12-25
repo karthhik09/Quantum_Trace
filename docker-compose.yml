@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: quantumtrace-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-quantumtrace}
+      POSTGRES_USER: ${DB_USERNAME:-quantumtrace}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-quantumtrace_dev_password}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-quantumtrace} -d ${DB_NAME:-quantumtrace}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - quantumtrace-network
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: quantumtrace-minio
+    restart: unless-stopped
+    user: "0:0"
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-quantumtrace_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-quantumtrace_minio_dev_password}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - quantumtrace-network
+
+  minio-init:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: quantumtrace-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-quantumtrace_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-quantumtrace_minio_dev_password}
+      MINIO_BUCKET: ${MINIO_BUCKET:-quantumtrace-evidence}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >
+        mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}" &&
+        mc mb --ignore-existing local/"$${MINIO_BUCKET}" &&
+        exit 0
+    networks:
+      - quantumtrace-network
+
+volumes:
+  postgres_data:
+  minio_data:
+
+networks:
+  quantumtrace-network:
+    driver: bridge
