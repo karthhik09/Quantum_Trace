@@ -5,20 +5,14 @@ import com.quantumtrace.pqc.dto.PqcSignResponse;
 import com.quantumtrace.pqc.dto.PqcVerifyRequest;
 import com.quantumtrace.pqc.dto.PqcVerifyResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Base64;
 
-// Temporary stub used until the Python FastAPI ML-DSA-65 service is integrated (Milestone 5).
-// Do NOT treat stub output as real post-quantum cryptographic authentication.
+// Temporary stub used until the Python FastAPI ML-DSA-65 service is integrated.
+// Registered via IntegrationStubsConfig to avoid @ConditionalOnMissingBean ordering issues.
 @Slf4j
-@Component
-@ConditionalOnProperty(name = "quantumtrace.stubs.enabled", havingValue = "true", matchIfMissing = true)
-@ConditionalOnMissingBean(name = "realPqcClient")
 public class StubPqcClient implements PqcClient {
 
     @Override
@@ -45,4 +39,3 @@ public class StubPqcClient implements PqcClient {
         }
     }
 }
-

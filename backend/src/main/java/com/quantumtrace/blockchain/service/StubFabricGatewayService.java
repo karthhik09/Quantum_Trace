@@ -2,18 +2,13 @@ package com.quantumtrace.blockchain.service;
 
 import com.quantumtrace.blockchain.dto.FabricTransactionResult;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
-// Temporary stub until Hyperledger Fabric Gateway Java client is integrated (Milestone 4).
+// Temporary stub until Hyperledger Fabric Gateway Java client is integrated.
+// Registered via IntegrationStubsConfig to avoid @ConditionalOnMissingBean ordering issues.
 @Slf4j
-@Component
-@ConditionalOnProperty(name = "quantumtrace.stubs.enabled", havingValue = "true", matchIfMissing = true)
-@ConditionalOnMissingBean(name = "realFabricGatewayService")
 public class StubFabricGatewayService implements FabricGatewayService {
 
     @Override
@@ -47,4 +42,3 @@ public class StubFabricGatewayService implements FabricGatewayService {
         return new FabricTransactionResult(txId, true, "STUB_COMMITTED");
     }
 }
-
