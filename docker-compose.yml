@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: quantumtrace-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-quantumtrace}
+      POSTGRES_USER: ${POSTGRES_USER:-quantumtrace}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quantumtrace_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - qt_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-quantumtrace} -d ${POSTGRES_DB:-quantumtrace}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PQC service and MinIO will be added here under separate profiles
+  # in later milestones so we do not pull unused images early.
+
+volumes:
+  qt_postgres_data:
+
