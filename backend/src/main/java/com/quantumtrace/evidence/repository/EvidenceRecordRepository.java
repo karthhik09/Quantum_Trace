@@ -30,4 +30,12 @@ public interface EvidenceRecordRepository extends JpaRepository<EvidenceRecord, 
             @Param("batchId") String batchId,
             Pageable pageable
     );
+
+    long countByStorageStatus(StorageStatus status);
+
+    @Query("SELECT COALESCE(SUM(e.payloadSizeBytes), 0) FROM EvidenceRecord e")
+    long sumPayloadSizeBytes();
+
+    @Query("SELECT e.storageStatus, COUNT(e) FROM EvidenceRecord e GROUP BY e.storageStatus")
+    List<Object[]> countGroupedByStorageStatus();
 }

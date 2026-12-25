@@ -12,6 +12,7 @@ import com.quantumtrace.evidence.exception.EvidenceIntegrityException;
 import com.quantumtrace.evidence.repository.EvidenceRecordRepository;
 import com.quantumtrace.storage.config.MinioProperties;
 import com.quantumtrace.storage.service.ObjectStorageService;
+import com.quantumtrace.storage.service.ReplicaService;
 import com.quantumtrace.storage.service.StoredObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +37,7 @@ public class EvidenceServiceImpl implements EvidenceService {
     private final CanonicalJsonService canonicalJsonService;
     private final HashingService hashingService;
     private final MinioProperties minioProperties;
+    private final ReplicaService replicaService;
     private final Clock clock;
 
     @Autowired
@@ -44,9 +46,10 @@ public class EvidenceServiceImpl implements EvidenceService {
             ObjectStorageService objectStorageService,
             CanonicalJsonService canonicalJsonService,
             HashingService hashingService,
-            MinioProperties minioProperties
+            MinioProperties minioProperties,
+            ReplicaService replicaService
     ) {
-        this(repository, objectStorageService, canonicalJsonService, hashingService, minioProperties, Clock.systemUTC());
+        this(repository, objectStorageService, canonicalJsonService, hashingService, minioProperties, replicaService, Clock.systemUTC());
     }
 
     EvidenceServiceImpl(
@@ -55,6 +58,7 @@ public class EvidenceServiceImpl implements EvidenceService {
             CanonicalJsonService canonicalJsonService,
             HashingService hashingService,
             MinioProperties minioProperties,
+            ReplicaService replicaService,
             Clock clock
     ) {
         this.repository = repository;
@@ -62,6 +66,7 @@ public class EvidenceServiceImpl implements EvidenceService {
         this.canonicalJsonService = canonicalJsonService;
         this.hashingService = hashingService;
         this.minioProperties = minioProperties;
+        this.replicaService = replicaService;
         this.clock = clock;
     }
 
@@ -110,6 +115,7 @@ public class EvidenceServiceImpl implements EvidenceService {
 
         try {
             EvidenceRecord saved = repository.saveAndFlush(record);
+            registerPrimaryReplica(saved);
             log.info("Stored evidence '{}' for batch '{}' event '{}' (sha256={})",
                     saved.getEvidenceId(), saved.getBatchId(), saved.getEventId(), saved.getSha256Hash());
             return new EvidenceStoreResult(toUploadResponse(saved, false), false);
@@ -240,6 +246,22 @@ public class EvidenceServiceImpl implements EvidenceService {
     private void rejectPathTraversal(String fieldName, String value) {
         if (value == null || value.contains("..") || value.contains("/") || value.contains("\\")) {
             throw new IllegalArgumentException(fieldName + " contains invalid path characters");
+        }
+    }
+
+    private void registerPrimaryReplica(EvidenceRecord saved) {
+        try {
+            replicaService.registerReplica(
+                    saved.getEvidenceId(),
+                    ReplicaService.PRIMARY_NODE,
+                    saved.getObjectBucket(),
+                    saved.getObjectKey(),
+                    saved.getSha256Hash(),
+                    saved.getPayloadSizeBytes()
+            );
+        } catch (RuntimeException ex) {
+            log.error("Failed to register primary replica metadata for evidence '{}' — metadata reconciliation required",
+                    saved.getEvidenceId(), ex);
         }
     }
 

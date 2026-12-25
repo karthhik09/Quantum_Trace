@@ -13,6 +13,7 @@ import com.quantumtrace.evidence.exception.EvidenceIntegrityException;
 import com.quantumtrace.evidence.repository.EvidenceRecordRepository;
 import com.quantumtrace.storage.config.MinioProperties;
 import com.quantumtrace.storage.service.ObjectStorageService;
+import com.quantumtrace.storage.service.ReplicaService;
 import com.quantumtrace.storage.service.StoredObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,7 @@ class EvidenceServiceImplTest {
 
     private EvidenceRecordRepository repository;
     private ObjectStorageService storageService;
+    private ReplicaService replicaService;
     private CanonicalJsonService canonicalJsonService;
     private HashingService hashingService;
     private EvidenceServiceImpl evidenceService;
@@ -51,6 +53,7 @@ class EvidenceServiceImplTest {
     void setUp() {
         repository = mock(EvidenceRecordRepository.class);
         storageService = mock(ObjectStorageService.class);
+        replicaService = mock(ReplicaService.class);
         canonicalJsonService = new CanonicalJsonService();
         hashingService = new HashingService();
         mapper = new ObjectMapper();
@@ -63,6 +66,7 @@ class EvidenceServiceImplTest {
                 canonicalJsonService,
                 hashingService,
                 minioProperties,
+                replicaService,
                 Clock.fixed(FIXED_NOW, ZoneOffset.UTC)
         );
     }
@@ -91,6 +95,14 @@ class EvidenceServiceImplTest {
         ArgumentCaptor<byte[]> bytesCaptor = ArgumentCaptor.forClass(byte[].class);
         verify(storageService).upload(eq(BUCKET), anyString(), bytesCaptor.capture(), anyString());
         assertThat(hashingService.sha256Hex(bytesCaptor.getValue())).isEqualTo(result.response().sha256Hash());
+        verify(replicaService).registerReplica(
+                eq(result.response().evidenceId()),
+                eq(ReplicaService.PRIMARY_NODE),
+                eq(BUCKET),
+                eq(result.response().objectKey()),
+                eq(result.response().sha256Hash()),
+                eq(result.response().payloadSizeBytes())
+        );
     }
 
     @Test
