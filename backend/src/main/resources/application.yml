@@ -34,3 +34,12 @@ logging:
   level:
     com.quantumtrace.backend: INFO
 
+quantumtrace:
+  stubs:
+    enabled: ${QT_STUBS_ENABLED:true}
+  pqc:
+    enabled: ${QT_PQC_ENABLED:false}
+    base-url: ${PQC_SERVICE_URL:http://localhost:8000}
+    connect-timeout-ms: 3000
+    read-timeout-ms: 10000
+
