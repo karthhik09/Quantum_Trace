@@ -17,9 +17,26 @@ services:
       timeout: 5s
       retries: 5
 
-  # PQC service and MinIO will be added here under separate profiles
-  # in later milestones so we do not pull unused images early.
+  # Isolated ML-DSA-65 FastAPI service (start only when needed: --profile pqc).
+  pqc-service:
+    build:
+      context: ./pqc-service
+    container_name: quantumtrace-pqc
+    profiles: ["pqc"]
+    restart: unless-stopped
+    environment:
+      PQC_KEY_STORE_DIR: /data/keys
+    ports:
+      - "${PQC_SERVICE_PORT:-8000}:8000"
+    volumes:
+      - qt_pqc_keys:/data/keys
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
 volumes:
   qt_postgres_data:
+  qt_pqc_keys:
 
