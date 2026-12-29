@@ -509,6 +509,22 @@ func (c *QuantumTraceContract) CommitMerkleRoot(
 	return ctx.GetStub().PutState(prefixMerkle+merkleRoot, data)
 }
 
+// GetMerkleCommitment returns an anchored Merkle root commitment by root hash.
+func (c *QuantumTraceContract) GetMerkleCommitment(ctx contractapi.TransactionContextInterface, merkleRoot string) (*MerkleCommitment, error) {
+	raw, err := ctx.GetStub().GetState(prefixMerkle + merkleRoot)
+	if err != nil {
+		return nil, err
+	}
+	if len(raw) == 0 {
+		return nil, fmt.Errorf("merkle commitment not found: %s", merkleRoot)
+	}
+	var commitment MerkleCommitment
+	if err := json.Unmarshal(raw, &commitment); err != nil {
+		return nil, err
+	}
+	return &commitment, nil
+}
+
 // GetBatch returns the current ledger state for a batch.
 func (c *QuantumTraceContract) GetBatch(ctx contractapi.TransactionContextInterface, batchID string) (*Batch, error) {
 	raw, err := ctx.GetStub().GetState(prefixBatch + batchID)
