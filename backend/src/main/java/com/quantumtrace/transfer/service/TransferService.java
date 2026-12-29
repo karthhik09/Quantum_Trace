@@ -132,6 +132,7 @@ public class TransferService {
                 request.fromOrganisation(),
                 request.toOrganisation(),
                 request.quantity(),
+                activeKey.getKeyId(),
                 evidenceId,
                 evidenceHash
         );
@@ -231,6 +232,7 @@ public class TransferService {
                 batchId,
                 eventId,
                 request.receiverOrganisation(),
+                activeKey.getKeyId(),
                 evidenceId,
                 evidenceHash
         );

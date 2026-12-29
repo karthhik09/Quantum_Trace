@@ -4,7 +4,7 @@ import com.quantumtrace.blockchain.dto.FabricTransactionResult;
 
 import java.time.LocalDate;
 
-// Integration interface for Hyperledger Fabric Gateway Java client (Milestone 4).
+// Integration interface for Hyperledger Fabric Gateway Java client.
 public interface FabricGatewayService {
 
     FabricTransactionResult createBatch(
@@ -15,6 +15,7 @@ public interface FabricGatewayService {
             LocalDate manufacturingDate,
             LocalDate expiryDate,
             String eventId,
+            String keyId,
             String evidenceId,
             String evidenceHash
     );
@@ -25,6 +26,7 @@ public interface FabricGatewayService {
             String fromOrg,
             String toOrg,
             int quantity,
+            String keyId,
             String evidenceId,
             String evidenceHash
     );
@@ -33,8 +35,10 @@ public interface FabricGatewayService {
             String batchId,
             String eventId,
             String receiverOrg,
+            String keyId,
             String evidenceId,
             String evidenceHash
     );
-}
 
+    FabricTransactionResult commitMerkleRoot(String merkleRoot, int batchSize);
+}

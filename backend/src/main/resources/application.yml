@@ -39,6 +39,20 @@ quantumtrace:
     base-url: ${PQC_SERVICE_URL:http://localhost:8000}
     connect-timeout-ms: 3000
     read-timeout-ms: 10000
+  fabric:
+    enabled: ${QT_FABRIC_ENABLED:false}
+    msp-id: ${FABRIC_MSP_ID:Org1MSP}
+    channel-name: ${FABRIC_CHANNEL_NAME:quantumtrace}
+    chaincode-name: ${FABRIC_CHAINCODE_NAME:quantumtrace}
+    peer-endpoint: ${FABRIC_PEER_ENDPOINT:localhost:7051}
+    override-auth: ${FABRIC_OVERRIDE_AUTH:peer0.org1.example.com}
+    cert-path: ${FABRIC_CERT_PATH:}
+    key-path: ${FABRIC_KEY_PATH:}
+    tls-cert-path: ${FABRIC_TLS_CERT_PATH:}
+    evaluate-timeout-seconds: 5
+    endorse-timeout-seconds: 15
+    submit-timeout-seconds: 15
+    commit-status-timeout-seconds: 60
 
 management:
   endpoints:

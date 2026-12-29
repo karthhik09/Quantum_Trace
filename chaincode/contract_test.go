@@ -163,6 +163,13 @@ func TestFullSupplyChainLifecycle(t *testing.T) {
 	if err := cc.CommitMerkleRoot(newCtx(stub, "Org1MSP", "tx-17"), "root-1", 10); err != nil {
 		t.Fatalf("commit merkle root failed: %v", err)
 	}
+	commitment, err := cc.GetMerkleCommitment(newCtx(stub, "Org2MSP", "tx-17b"), "root-1")
+	if err != nil || commitment.MerkleRoot != "root-1" || commitment.BatchSize != 10 {
+		t.Fatalf("unexpected merkle commitment: %+v err=%v", commitment, err)
+	}
+	if _, err := cc.GetMerkleCommitment(newCtx(stub, "Org2MSP", "tx-17c"), "missing-root"); err == nil {
+		t.Fatal("expected missing merkle commitment error")
+	}
 
 	// Revoked key cannot be used for new transfers.
 	if err := cc.RevokePQCKey(newCtx(stub, "Org2MSP", "tx-18"), "ORG-DIST", "DIST-KEY-1"); err != nil {

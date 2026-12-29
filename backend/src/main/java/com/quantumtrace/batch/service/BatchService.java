@@ -126,6 +126,7 @@ public class BatchService {
                 request.manufacturingDate(),
                 request.expiryDate(),
                 eventId,
+                activeKey.getKeyId(),
                 evidenceId,
                 evidenceHash
         );
