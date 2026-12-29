@@ -11,6 +11,7 @@ import com.quantumtrace.batch.entity.TransferEventType;
 import com.quantumtrace.batch.repository.BatchRepository;
 import com.quantumtrace.batch.repository.TransferEventRepository;
 import com.quantumtrace.blockchain.dto.FabricTransactionResult;
+import com.quantumtrace.blockchain.exception.FabricException;
 import com.quantumtrace.blockchain.service.FabricGatewayService;
 import com.quantumtrace.common.CanonicalPayloadBuilder;
 import com.quantumtrace.common.exception.ConflictException;
@@ -29,6 +30,7 @@ import com.quantumtrace.pqc.dto.PqcSignResponse;
 import com.quantumtrace.transfer.dto.ConfirmReceiptRequest;
 import com.quantumtrace.transfer.dto.TransferBatchRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +39,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TransferService {
@@ -138,7 +141,9 @@ public class TransferService {
         );
 
         if (!tx.committed()) {
-            throw new IllegalStateException("Transfer was not committed on Fabric: " + tx.statusMessage());
+            log.error("Fabric transferBatch failed after storing evidence; potential orphan evidenceId={} objectKey={} batchId={} eventId={} reason={}",
+                    evidenceId, stored.response().objectKey(), batchId, eventId, tx.statusMessage());
+            throw new FabricException("Transfer was not committed on Fabric: " + tx.statusMessage());
         }
 
         batch.setStatus(BatchStatus.IN_TRANSIT);
@@ -238,7 +243,9 @@ public class TransferService {
         );
 
         if (!tx.committed()) {
-            throw new IllegalStateException("Receipt confirmation was not committed on Fabric: " + tx.statusMessage());
+            log.error("Fabric confirmReceipt failed after storing evidence; potential orphan evidenceId={} objectKey={} batchId={} eventId={} reason={}",
+                    evidenceId, stored.response().objectKey(), batchId, eventId, tx.statusMessage());
+            throw new FabricException("Receipt confirmation was not committed on Fabric: " + tx.statusMessage());
         }
 
         String previousOwner = batch.getCurrentOwner();
