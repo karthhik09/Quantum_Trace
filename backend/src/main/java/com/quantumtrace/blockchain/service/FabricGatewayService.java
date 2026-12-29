@@ -41,4 +41,9 @@ public interface FabricGatewayService {
     );
 
     FabricTransactionResult commitMerkleRoot(String merkleRoot, int batchSize);
+
+    // Optional lookup used to reconcile a root that already exists on Fabric after a local DB failure.
+    default String findMerkleCommitmentTxId(String merkleRoot) {
+        return null;
+    }
 }

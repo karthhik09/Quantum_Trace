@@ -1,5 +1,6 @@
 package com.quantumtrace.blockchain.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.quantumtrace.blockchain.dto.FabricTransactionResult;
 import org.hyperledger.fabric.client.Contract;
 import org.hyperledger.fabric.client.Proposal;
@@ -36,7 +37,7 @@ class HyperledgerFabricGatewayServiceTest {
         when(status.isSuccessful()).thenReturn(true);
         when(status.getTransactionId()).thenReturn("tx-create-1");
 
-        HyperledgerFabricGatewayService service = new HyperledgerFabricGatewayService(contract);
+        HyperledgerFabricGatewayService service = new HyperledgerFabricGatewayService(contract, new ObjectMapper());
         FabricTransactionResult result = service.createBatch(
                 "BATCH-1", "Paracetamol", "ORG-MFG-01", 1000,
                 LocalDate.of(2026, 12, 1), LocalDate.of(2028, 12, 1),
@@ -69,7 +70,7 @@ class HyperledgerFabricGatewayServiceTest {
         when(status.isSuccessful()).thenReturn(true);
         when(status.getTransactionId()).thenReturn("tx-merkle-1");
 
-        HyperledgerFabricGatewayService service = new HyperledgerFabricGatewayService(contract);
+        HyperledgerFabricGatewayService service = new HyperledgerFabricGatewayService(contract, new ObjectMapper());
         FabricTransactionResult result = service.commitMerkleRoot("root-xyz", 3);
 
         assertThat(result.committed()).isTrue();

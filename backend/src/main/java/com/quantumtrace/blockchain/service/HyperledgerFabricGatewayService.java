@@ -1,5 +1,7 @@
 package com.quantumtrace.blockchain.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.quantumtrace.blockchain.dto.FabricTransactionResult;
 import lombok.extern.slf4j.Slf4j;
 import org.hyperledger.fabric.client.Contract;
@@ -11,6 +13,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
 // Real Hyperledger Fabric Gateway implementation replacing StubFabricGatewayService
@@ -22,9 +25,11 @@ import java.time.LocalDate;
 public class HyperledgerFabricGatewayService implements FabricGatewayService {
 
     private final Contract contract;
+    private final ObjectMapper objectMapper;
 
-    public HyperledgerFabricGatewayService(Contract contract) {
+    public HyperledgerFabricGatewayService(Contract contract, ObjectMapper objectMapper) {
         this.contract = contract;
+        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -102,6 +107,22 @@ public class HyperledgerFabricGatewayService implements FabricGatewayService {
     @Override
     public FabricTransactionResult commitMerkleRoot(String merkleRoot, int batchSize) {
         return submit("CommitMerkleRoot", merkleRoot, String.valueOf(batchSize));
+    }
+
+    @Override
+    public String findMerkleCommitmentTxId(String merkleRoot) {
+        try {
+            byte[] raw = contract.evaluateTransaction("GetMerkleCommitment", merkleRoot);
+            if (raw == null || raw.length == 0) {
+                return null;
+            }
+            JsonNode node = objectMapper.readTree(new String(raw, StandardCharsets.UTF_8));
+            String txId = node.path("txId").asText("");
+            return txId.isBlank() ? null : txId;
+        } catch (Exception e) {
+            log.warn("Could not look up existing Fabric commitment for root {}: {}", merkleRoot, e.getMessage());
+            return null;
+        }
     }
 
     private FabricTransactionResult submit(String fn, String... args) {
