@@ -1,5 +1,6 @@
 package com.quantumtrace.common.exception;
 
+import com.quantumtrace.blockchain.exception.FabricException;
 import com.quantumtrace.common.api.ApiErrorResponse;
 import com.quantumtrace.evidence.exception.EvidenceIntegrityException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,6 +42,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(StorageException.class)
     public ResponseEntity<ApiErrorResponse> handleStorageError(StorageException ex, HttpServletRequest request) {
         log.error("Storage error on {}: {}", request.getRequestURI(), ex.getMessage(), ex);
+        return buildResponse(HttpStatus.BAD_GATEWAY, ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(FabricException.class)
+    public ResponseEntity<ApiErrorResponse> handleFabricError(FabricException ex, HttpServletRequest request) {
+        log.error("Fabric error on {}: {}", request.getRequestURI(), ex.getMessage());
         return buildResponse(HttpStatus.BAD_GATEWAY, ex.getMessage(), request.getRequestURI());
     }
 

@@ -1,5 +1,6 @@
 package com.quantumtrace.blockchain.controller;
 
+import com.quantumtrace.blockchain.dto.MerkleAnchorBatchResponse;
 import com.quantumtrace.blockchain.service.MerkleAnchoringService;
 import com.quantumtrace.common.api.ApiResponse;
 import com.quantumtrace.merkle.api.dto.MerkleCommitmentResponse;
@@ -12,8 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/merkle")
 @RequiredArgsConstructor
@@ -24,16 +23,15 @@ public class MerkleAnchorController {
 
     @PostMapping("/anchor")
     @Operation(summary = "Anchor all pending Merkle commitments on Fabric")
-    public ResponseEntity<ApiResponse<List<MerkleCommitmentResponse>>> anchorPending() {
-        List<MerkleCommitmentResponse> anchored = anchoringService.anchorPendingCommitments();
-        return ResponseEntity.ok(ApiResponse.ok("Anchored pending Merkle commitments", anchored));
+    public ResponseEntity<ApiResponse<MerkleAnchorBatchResponse>> anchorPending() {
+        MerkleAnchorBatchResponse result = anchoringService.anchorPendingCommitments();
+        return ResponseEntity.ok(ApiResponse.ok("Merkle anchoring run completed", result));
     }
 
     @PostMapping("/{root}/anchor")
-    @Operation(summary = "Anchor a specific pending Merkle root on Fabric")
+    @Operation(summary = "Anchor a specific Merkle root on Fabric (idempotent if already anchored)")
     public ResponseEntity<ApiResponse<MerkleCommitmentResponse>> anchorRoot(@PathVariable("root") String merkleRoot) {
         MerkleCommitmentResponse anchored = anchoringService.anchorRoot(merkleRoot);
         return ResponseEntity.ok(ApiResponse.ok("Merkle root anchored", anchored));
     }
 }
-
