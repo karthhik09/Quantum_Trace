@@ -8,7 +8,7 @@ Uses **ML-DSA-65 (NIST FIPS 204)** for application-level event signatures, off-c
 
 ## Repository Layout
 
-- `backend/` — Spring Boot 4.2.1 (Java 21) REST API, Flyway migrations, integration interfaces & stubs
+- `backend/` — Spring Boot 3.4.4 (Java 21) REST API, Flyway migrations, integration interfaces & stubs
 - `pqc-service/` — Isolated Python FastAPI ML-DSA-65 service (`liboqs`)
 - `chaincode/` — Deterministic Go smart contract (`fabric-contract-api-go/v2`) and unit tests
 - `blockchain/` — Helper scripts and docs for the 2-org Hyperledger Fabric test network
@@ -26,7 +26,7 @@ docker compose up -d postgres
 Run backend tests in Docker (no local JDK/Maven install required):
 
 ```bash
-docker run --rm -v "$PWD/backend:/app" -v qt-m2:/root/.m2 -w /app maven:3.9-eclipse-temurin-21-alpine mvn -B test
+docker run --rm -v "$PWD/backend:/app" -v qt-m2:/root/.m2 -w /app maven:3.9-eclipse-temurin-21 mvn -B test
 ```
 
 Run Go chaincode unit tests in Docker (no local Go install required):
