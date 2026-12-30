@@ -45,4 +45,4 @@ DEPLOY_MODE=classic ./blockchain/scripts/network-up.sh
 
 - Install `jq` (required by Fabric's `test-network` scripts).
 - Install `go` locally, or vendor dependencies using Docker (`golang:1.22-alpine`) before running classic `deployCC`.
-- In Git Bash, disable MSYS path conversion when passing container paths like `/var/run/docker.sock` (`MSYS_NO_PATHCONV=1`).
+- On Windows Git Bash, keep `MSYS_NO_PATHCONV` unset (setting it globally breaks `fabric-ca-client` / `configtxgen`); only `/var/run/docker.sock` needs Unix path handling.

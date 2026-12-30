@@ -28,18 +28,25 @@ fi
 cd "${TEST_NETWORK_DIR}"
 ./network.sh up createChannel -c "${CHANNEL_NAME}" -ca
 
-if [ "${DEPLOY_MODE}" = "ccaas" ]; then
-  ./network.sh deployCCAAS \
-    -c "${CHANNEL_NAME}" \
-    -ccn "${CC_NAME}" \
-    -ccp "${CC_PATH}" \
-    -ccaasdocker true
-else
-  ./network.sh deployCC \
-    -c "${CHANNEL_NAME}" \
-    -ccn "${CC_NAME}" \
-    -ccp "${CC_PATH}" \
-    -ccl go
-fi
+case "${DEPLOY_MODE}" in
+  ccaas)
+    ./network.sh deployCCAAS \
+      -c "${CHANNEL_NAME}" \
+      -ccn "${CC_NAME}" \
+      -ccp "${CC_PATH}" \
+      -ccaasdocker true
+    ;;
+  classic)
+    ./network.sh deployCC \
+      -c "${CHANNEL_NAME}" \
+      -ccn "${CC_NAME}" \
+      -ccp "${CC_PATH}" \
+      -ccl go
+    ;;
+  *)
+    echo "Invalid DEPLOY_MODE '${DEPLOY_MODE}'. Expected 'ccaas' or 'classic'."
+    exit 1
+    ;;
+esac
 
 echo "Fabric network up on channel '${CHANNEL_NAME}' with chaincode '${CC_NAME}' (mode=${DEPLOY_MODE})."
