@@ -30,3 +30,7 @@ Deterministic Hyperledger Fabric chaincode written in Go (`fabric-contract-api-g
 docker run --rm -v "$PWD/chaincode:/app" -v qt-go:/go/pkg/mod -w /app golang:1.22-alpine go test -v ./...
 ```
 
+## Chaincode-as-a-Service (CCaaS)
+
+`main.go` automatically runs as a CCaaS server when `CHAINCODE_SERVER_ADDRESS` and `CORE_CHAINCODE_ID_NAME` are set (used by `blockchain/scripts/network-up.sh` with `chaincode/Dockerfile` to support Docker 29+). If those environment variables are not set, it falls back to standard `cc.Start()`.
+
