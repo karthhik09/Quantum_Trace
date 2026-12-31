@@ -24,6 +24,7 @@
         <springdoc.version>2.8.6</springdoc.version>
         <fabric-gateway.version>1.7.1</fabric-gateway.version>
         <grpc.version>1.69.0</grpc.version>
+        <protobuf.version>4.29.2</protobuf.version>
     </properties>
 
     <dependencies>
@@ -91,6 +92,11 @@
             <groupId>io.grpc</groupId>
             <artifactId>grpc-netty-shaded</artifactId>
             <version>${grpc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.protobuf</groupId>
+            <artifactId>protobuf-java</artifactId>
+            <version>${protobuf.version}</version>
         </dependency>
 
         <!-- Lombok -->

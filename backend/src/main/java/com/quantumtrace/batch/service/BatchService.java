@@ -13,6 +13,7 @@ import com.quantumtrace.batch.entity.TransferEventType;
 import com.quantumtrace.batch.repository.BatchRepository;
 import com.quantumtrace.batch.repository.TransferEventRepository;
 import com.quantumtrace.blockchain.dto.FabricTransactionResult;
+import com.quantumtrace.blockchain.exception.FabricException;
 import com.quantumtrace.blockchain.service.FabricGatewayService;
 import com.quantumtrace.common.CanonicalPayloadBuilder;
 import com.quantumtrace.common.exception.ConflictException;
@@ -31,6 +32,7 @@ import com.quantumtrace.pqc.client.PqcClient;
 import com.quantumtrace.pqc.dto.PqcSignRequest;
 import com.quantumtrace.pqc.dto.PqcSignResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -41,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BatchService {
@@ -132,7 +135,9 @@ public class BatchService {
         );
 
         if (!tx.committed()) {
-            throw new IllegalStateException("Batch creation was not committed on Fabric: " + tx.statusMessage());
+            log.error("Fabric createBatch failed after storing evidence; potential orphan evidenceId={} objectKey={} batchId={} eventId={} reason={}",
+                    evidenceId, stored.response().objectKey(), request.batchId(), eventId, tx.statusMessage());
+            throw new FabricException("Batch creation was not committed on Fabric: " + tx.statusMessage());
         }
 
         BatchMetadata batch = new BatchMetadata();
