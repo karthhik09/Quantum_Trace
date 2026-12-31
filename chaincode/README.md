@@ -19,10 +19,11 @@ Deterministic Hyperledger Fabric chaincode written in Go (`fabric-contract-api-g
 6. `ConfirmReceipt`
 7. `RegisterEvidence`
 8. `CommitMerkleRoot`
-9. `GetBatch`
-10. `GetBatchHistory`
-11. `GetEvidenceMetadata`
-12. `VerifyBatchOwnership`
+9. `GetMerkleCommitment`
+10. `GetBatch`
+11. `GetBatchHistory`
+12. `GetEvidenceMetadata`
+13. `VerifyBatchOwnership`
 
 ## Run Unit Tests with Docker
 
@@ -32,5 +33,4 @@ docker run --rm -v "$PWD/chaincode:/app" -v qt-go:/go/pkg/mod -w /app golang:1.2
 
 ## Chaincode-as-a-Service (CCaaS)
 
-`main.go` automatically runs as a CCaaS server when `CHAINCODE_SERVER_ADDRESS` and `CORE_CHAINCODE_ID_NAME` are set (used by `blockchain/scripts/network-up.sh` with `chaincode/Dockerfile` to support Docker 29+). If those environment variables are not set, it falls back to standard `cc.Start()`.
-
+`main.go` runs as a CCaaS server (`shim.ChaincodeServer`) when `CHAINCODE_SERVER_ADDRESS` and `CORE_CHAINCODE_ID_NAME` are set, and falls back to `cc.Start()` otherwise. `chaincode/Dockerfile` builds the CCaaS binary as a non-root user on port `9999` (configurable via `CC_SERVER_PORT`).
