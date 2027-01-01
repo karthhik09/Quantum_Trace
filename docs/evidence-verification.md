@@ -36,5 +36,6 @@ Default fallback beans are registered via `@Configuration` (`VerificationPortsCo
 - Unit & `@WebMvcTest` tests: `EvidenceVerificationServiceImplTest` (6 cases), `VerificationControllerTest` (2 cases) — all passed (`78/78`).
 - Live E2E:
   - Before Merkle commit → `PARTIAL`
-  - After Merkle commit (3-leaf tree) → `VERIFIED_OFFCHAIN_ONLY` (5 off-chain stages `PASSED`, both Dev 1 ports `UNAVAILABLE`)
+  - After Merkle commit (3-leaf tree) → `VERIFIED_OFFCHAIN_ONLY` (5 off-chain stages `PASSED`, signature and Fabric ports `UNAVAILABLE`)
+  - With live `pqc-service` (ML-DSA-65) and Hyperledger Fabric `2.5.10` (`BATCH-3001`, see [docs/live-verification.md](live-verification.md)) → `VERIFIED_FULL` (all 7 stages `PASSED`)
   - After MinIO object tampering → `FAILED` (both `sha256Integrity` and `merkleInclusion` failed)
